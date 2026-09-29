@@ -1,0 +1,47 @@
+{
+  "garment_id": "8406ad70-2c4c-4b90-b309-353fd7ccf7d8",
+  "image_url": "/api/garments/8406ad70-2c4c-4b90-b309-353fd7ccf7d8/image",
+  "category": "upper_body",
+  "anchors": {
+    "collar_center": {
+      "x": 0.5098,
+      "y": 0.04
+    },
+    "left_shoulder": {
+      "x": 0.2098,
+      "y": 0.1476
+    },
+    "right_shoulder": {
+      "x": 0.8098,
+      "y": 0.1476
+    },
+    "chest_center": {
+      "x": 0.5098,
+      "y": 0.343
+    },
+    "left_hem": {
+      "x": 0.3374,
+      "y": 0.9886
+    },
+    "right_hem": {
+      "x": 0.7958,
+      "y": 0.9886
+    },
+    "sleeve_left": {
+      "x": 0.0122,
+      "y": 0.4016
+    },
+    "sleeve_right": {
+      "x": 0.9878,
+      "y": 0.4302
+    },
+    "bounds": {
+      "min_x": 10,
+      "max_x": 808,
+      "min_y": 10,
+      "max_y": 864
+    },
+    "aspect_ratio": 0.9359
+  },
+  "aspect_ratio": 0.9359
+}

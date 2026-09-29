@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Universal Live Webcam Virtual Try-On Studio</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <!-- MediaPipe Pose Runtime -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+  </head>
+  <body>
+    <header>
+      <div class="header-left">
+        <div class="logo-badge">
+          <span class="logo-icon">⚡</span>
+          <span class="logo-brand">TryAnywhere</span>
+          <span class="logo-tag">Studio v2.0</span>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <!-- Camera Source Selector -->
+        <div class="camera-select-wrapper">
+          <label for="camera-select" class="sr-only">Webcam Device</label>
+          <select id="camera-select" class="hud-select" title="Select Webcam Source">
+            <option value="">Default Webcam</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="snap-btn" class="action-btn snap-btn" title="Take a High-Resolution Snapshot">
+          <span class="btn-icon">📸</span> Snap Look
+        </button>
+        <button id="fullscreen-btn" class="action-btn icon-btn" title="Toggle Fullscreen Studio">
+          ⛶
+        </button>
+        <button id="toggle-camera-btn" class="primary-btn pulse-glow">
+          Start Webcam
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Viewport Stage -->
+      <div class="viewport-container" id="viewport-stage">
+        <canvas id="stage-canvas" width="1280" height="720"></canvas>
+        <video id="hidden-video" playsinline></video>
+
+        <!-- Real-Time HUD Overlay -->
+        <div class="hud-overlay">
+          <div class="hud-pill" id="fps-pill">
+            <div class="dot" id="fps-dot"></div>
+            <span id="fps-counter">0 FPS</span>
+          </div>
+
+          <div class="hud-pill" id="status-pill">
+            <span id="status-text">Webcam Inactive</span>
+          </div>
+
+          <div class="hud-pill" id="telemetry-pill">
+            <span class="hud-label">3D POSE:</span>
+            <span id="telemetry-angles">YAW: 0° | ROLL: 0°</span>
+          </div>
+
+          <div class="hud-pill" id="fit-indicator-pill">
+            <span id="fit-status-text">Ready</span>
+          </div>
+        </div>
+
+        <!-- Snapshot Countdown & Flash Overlay -->
+        <div class="countdown-overlay hidden" id="countdown-overlay">
+          <div class="countdown-number" id="countdown-number">3</div>
+        </div>
+        <div class="flash-overlay" id="flash-overlay"></div>
+      </div>
+
+      <!-- Control Sidebar -->
+      <aside class="control-panel">
+        <!-- Preset Wardrobe -->
+        <div class="panel-section">
+          <div class="section-header">
+            <div class="panel-title">Studio Wardrobe</div>
+            <!-- Category Tabs -->
+            <div class="category-tabs" id="wardrobe-tabs">
+              <button class="tab-btn active" data-filter="all">All</button>
+              <button class="tab-btn" data-filter="Tops">Tops</button>
+              <button class="tab-btn" data-filter="Outerwear">Outerwear</button>
+            </div>
+          </div>
+
+          <div class="garment-grid" id="presets-container">
+            <!-- Dynamic garment preset cards -->
+          </div>
+        </div>
+
+        <!-- Extract from Shopping Link or Image Upload -->
+        <div class="panel-section">
+          <div class="panel-title">Try Custom Clothing</div>
+          
+          <div class="input-group">
+            <input
+              type="text"
+              id="product-url-input"
+              placeholder="Paste e-commerce or product image URL..."
+            />
+            <button id="extract-btn" class="primary-btn">
+              ⚡ Extract & Try On
+            </button>
+          </div>
+
+          <!-- Quick Test Sample Chips -->
+          <div class="sample-chips-row">
+            <span class="chips-label">Quick Test:</span>
+            <button class="chip-btn" data-sample="https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=800&auto=format&fit=crop">White Tee</button>
+            <button class="chip-btn" data-sample="https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=800&auto=format&fit=crop">Graphic Tee</button>
+            <button class="chip-btn" data-sample="https://images.unsplash.com/photo-1551028719-00167b16eac5?w=800&auto=format&fit=crop">Biker Jacket</button>
+          </div>
+
+          <!-- Drag and Drop Image Dropzone -->
+          <div class="dropzone" id="upload-dropzone">
+            <input type="file" id="upload-file-input" accept="image/*" style="display: none;" />
+            <div class="dropzone-content">
+              <span class="dropzone-icon">📁</span>
+              <span class="dropzone-text">Drop garment image here or <strong>browse</strong></span>
+              <span class="dropzone-sub">PNG, JPG, WEBP with model or flat-lay</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fit & Calibration Controls -->
+        <div class="panel-section">
+          <div class="section-header">
+            <div class="panel-title">Fit & Calibration</div>
+            <button id="reset-fit-btn" class="text-btn">Reset</button>
+          </div>
+
+          <div class="control-row">
+            <label for="fit-scale-slider">Garment Size <span id="fit-scale-val">105%</span></label>
+            <input type="range" id="fit-scale-slider" min="0.80" max="1.40" step="0.02" value="1.05" />
+          </div>
+
+          <div class="control-row">
+            <label for="vert-offset-slider">Vertical Position <span id="vert-offset-val">0px</span></label>
+            <input type="range" id="vert-offset-slider" min="-80" max="80" step="2" value="0" />
+          </div>
+
+          <div class="control-row">
+            <label for="horiz-offset-slider">Horizontal Alignment <span id="horiz-offset-val">0px</span></label>
+            <input type="range" id="horiz-offset-slider" min="-60" max="60" step="2" value="0" />
+          </div>
+
+          <div class="control-row">
+            <label for="width-stretch-slider">Torso Fit Width <span id="width-stretch-val">100%</span></label>
+            <input type="range" id="width-stretch-slider" min="0.85" max="1.25" step="0.01" value="1.0" />
+          </div>
+
+          <div class="control-row">
+            <label for="opacity-slider">Fabric Opacity <span id="opacity-val">100%</span></label>
+            <input type="range" id="opacity-slider" min="0.5" max="1.0" step="0.05" value="1.0" />
+          </div>
+
+          <!-- Feature Toggles -->
+          <div class="toggles-grid">
+            <label class="toggle-card">
+              <input type="checkbox" id="auto-lighting-toggle" checked />
+              <span class="toggle-label">Ambient Lighting</span>
+            </label>
+            <label class="toggle-card">
+              <input type="checkbox" id="mirror-toggle" checked />
+              <span class="toggle-label">Mirror Webcam</span>
+            </label>
+            <label class="toggle-card" style="grid-column: span 2;">
+              <input type="checkbox" id="debug-toggle" />
+              <span class="toggle-label">Show 3D Pose Skeleton & Anchors</span>
+            </label>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Snapshot Preview Modal -->
+    <div class="modal-backdrop hidden" id="snapshot-modal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>📸 Studio Look Captured</h3>
+          <button class="icon-btn modal-close" id="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <img id="snapshot-preview-img" src="" alt="Captured Studio Look" />
+        </div>
+        <div class="modal-footer">
+          <button id="copy-snapshot-btn" class="secondary-btn">📋 Copy Image</button>
+          <a id="download-snapshot-btn" class="primary-btn" download="try-anywhere-look.png">
+            💾 Download Photo
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,275 @@
+[
+  {
+    "name": "Classic Black Tee",
+    "category_tag": "Tops",
+    "meta": {
+      "garment_id": "preset_black_tee",
+      "image_url": "/garments/black_tee.png",
+      "category": "upper_body",
+      "anchors": {
+        "collar_center": {
+          "x": 0.5,
+          "y": 0.0589
+        },
+        "left_shoulder": {
+          "x": 0.1979,
+          "y": 0.0733
+        },
+        "right_shoulder": {
+          "x": 0.8021,
+          "y": 0.0733
+        },
+        "left_hem": {
+          "x": 0.2583,
+          "y": 0.9713
+        },
+        "right_hem": {
+          "x": 0.7417,
+          "y": 0.9713
+        },
+        "bounds": {
+          "min_x": 69,
+          "max_x": 731,
+          "min_y": 104,
+          "max_y": 800
+        },
+        "aspect_ratio": 0.9511
+      },
+      "aspect_ratio": 0.9511
+    }
+  },
+  {
+    "name": "Clean White Tee",
+    "category_tag": "Tops",
+    "meta": {
+      "garment_id": "preset_white_tee",
+      "image_url": "/garments/white_tee.png",
+      "category": "upper_body",
+      "anchors": {
+        "collar_center": {
+          "x": 0.5,
+          "y": 0.0589
+        },
+        "left_shoulder": {
+          "x": 0.1979,
+          "y": 0.0733
+        },
+        "right_shoulder": {
+          "x": 0.8021,
+          "y": 0.0733
+        },
+        "left_hem": {
+          "x": 0.2583,
+          "y": 0.9713
+        },
+        "right_hem": {
+          "x": 0.7417,
+          "y": 0.9713
+        },
+        "bounds": {
+          "min_x": 69,
+          "max_x": 731,
+          "min_y": 104,
+          "max_y": 800
+        },
+        "aspect_ratio": 0.9511
+      },
+      "aspect_ratio": 0.9511
+    }
+  },
+  {
+    "name": "Navy Blue Tee",
+    "category_tag": "Tops",
+    "meta": {
+      "garment_id": "preset_navy_tee",
+      "image_url": "/garments/navy_tee.png",
+      "category": "upper_body",
+      "anchors": {
+        "collar_center": {
+          "x": 0.5,
+          "y": 0.0589
+        },
+        "left_shoulder": {
+          "x": 0.1979,
+          "y": 0.0733
+        },
+        "right_shoulder": {
+          "x": 0.8021,
+          "y": 0.0733
+        },
+        "left_hem": {
+          "x": 0.2583,
+          "y": 0.9713
+        },
+        "right_hem": {
+          "x": 0.7417,
+          "y": 0.9713
+        },
+        "bounds": {
+          "min_x": 69,
+          "max_x": 731,
+          "min_y": 104,
+          "max_y": 800
+        },
+        "aspect_ratio": 0.9511
+      },
+      "aspect_ratio": 0.9511
+    }
+  },
+  {
+    "name": "Cyberpunk Graphic Tee",
+    "category_tag": "Tops",
+    "meta": {
+      "garment_id": "preset_cyber_tee",
+      "image_url": "/garments/cyber_tee.png",
+      "category": "upper_body",
+      "anchors": {
+        "collar_center": {
+          "x": 0.5,
+          "y": 0.0589
+        },
+        "left_shoulder": {
+          "x": 0.1979,
+          "y": 0.0733
+        },
+        "right_shoulder": {
+          "x": 0.8021,
+          "y": 0.0733
+        },
+        "left_hem": {
+          "x": 0.2583,
+          "y": 0.9713
+        },
+        "right_hem": {
+          "x": 0.7417,
+          "y": 0.9713
+        },
+        "bounds": {
+          "min_x": 69,
+          "max_x": 731,
+          "min_y": 104,
+          "max_y": 800
+        },
+        "aspect_ratio": 0.9511
+      },
+      "aspect_ratio": 0.9511
+    }
+  },
+  {
+    "name": "Crimson Hoodie",
+    "category_tag": "Outerwear",
+    "meta": {
+      "garment_id": "preset_crimson_hoodie",
+      "image_url": "/garments/crimson_hoodie.png",
+      "category": "upper_body",
+      "anchors": {
+        "collar_center": {
+          "x": 0.5,
+          "y": 0.1153
+        },
+        "left_shoulder": {
+          "x": 0.1944,
+          "y": 0.122
+        },
+        "right_shoulder": {
+          "x": 0.8056,
+          "y": 0.122
+        },
+        "left_hem": {
+          "x": 0.2569,
+          "y": 0.9732
+        },
+        "right_hem": {
+          "x": 0.7431,
+          "y": 0.9732
+        },
+        "bounds": {
+          "min_x": 40,
+          "max_x": 760,
+          "min_y": 74,
+          "max_y": 820
+        },
+        "aspect_ratio": 0.9651
+      },
+      "aspect_ratio": 0.9651
+    }
+  },
+  {
+    "name": "Vintage Denim Jacket",
+    "category_tag": "Outerwear",
+    "meta": {
+      "garment_id": "preset_denim_jacket",
+      "image_url": "/garments/denim_jacket.png",
+      "category": "upper_body",
+      "anchors": {
+        "collar_center": {
+          "x": 0.5,
+          "y": 0.0889
+        },
+        "left_shoulder": {
+          "x": 0.1857,
+          "y": 0.0889
+        },
+        "right_shoulder": {
+          "x": 0.8143,
+          "y": 0.0889
+        },
+        "left_hem": {
+          "x": 0.2571,
+          "y": 0.9781
+        },
+        "right_hem": {
+          "x": 0.7429,
+          "y": 0.9781
+        },
+        "bounds": {
+          "min_x": 50,
+          "max_x": 750,
+          "min_y": 109,
+          "max_y": 795
+        },
+        "aspect_ratio": 1.0204
+      },
+      "aspect_ratio": 1.0204
+    }
+  },
+  {
+    "name": "Urban Olive Bomber",
+    "category_tag": "Outerwear",
+    "meta": {
+      "garment_id": "preset_olive_bomber",
+      "image_url": "/garments/olive_bomber.png",
+      "category": "upper_body",
+      "anchors": {
+        "collar_center": {
+          "x": 0.5,
+          "y": 0.0992
+        },
+        "left_shoulder": {
+          "x": 0.1986,
+          "y": 0.1131
+        },
+        "right_shoulder": {
+          "x": 0.8014,
+          "y": 0.1131
+        },
+        "left_hem": {
+          "x": 0.2534,
+          "y": 0.9721
+        },
+        "right_hem": {
+          "x": 0.7466,
+          "y": 0.9721
+        },
+        "bounds": {
+          "min_x": 35,
+          "max_x": 765,
+          "min_y": 84,
+          "max_y": 800
+        },
+        "aspect_ratio": 1.0196
+      },
+      "aspect_ratio": 1.0196
+    }
+  }
+]
