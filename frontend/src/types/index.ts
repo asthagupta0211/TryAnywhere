@@ -31,8 +31,12 @@ export interface GarmentAnchors {
 export interface GarmentMetadata {
   garment_id: string;
   image_url: string;
+  back_image_url?: string;
   category: 'upper_body' | 'lower_body' | 'full_body';
   anchors: GarmentAnchors;
+  back_anchors?: GarmentAnchors;
+  /** gallery = extracted from product gallery; estimated = generated from front image. */
+  back_view_source?: 'gallery' | 'estimated' | 'unknown';
   aspect_ratio: number;
 }
 
@@ -60,7 +64,7 @@ export interface TrackingTelemetry {
   shoulderSpanPx: number;
   torsoHeightPx: number;
   isTracking: boolean;
-  distanceStatus: 'optimal' | 'too_close' | 'too_far' | 'searching';
+  distanceStatus: 'optimal' | 'too_close' | 'too_far' | 'show_torso' | 'searching';
 }
 
 export interface TryOnState {

@@ -9,7 +9,9 @@ export class PoseTracker {
   private pose: any = null;
   private isLoaded = false;
 
-  async initialize(onResultsCallback: (landmarks: Landmark3D[]) => void): Promise<boolean> {
+  async initialize(
+    onResultsCallback: (landmarks: Landmark3D[], segmentationMask?: CanvasImageSource | null) => void
+  ): Promise<boolean> {
     try {
       // Use global Pose from CDN if loaded, otherwise dynamic import
       // @ts-ignore
@@ -25,17 +27,17 @@ export class PoseTracker {
       this.pose.setOptions({
         modelComplexity: 1,
         smoothLandmarks: true,
-        enableSegmentation: false,
-        smoothSegmentation: false,
+        enableSegmentation: true,
+        smoothSegmentation: true,
         minDetectionConfidence: 0.5,
         minTrackingConfidence: 0.5,
       });
 
       this.pose.onResults((results: any) => {
         if (results.poseLandmarks) {
-          onResultsCallback(results.poseLandmarks);
+          onResultsCallback(results.poseLandmarks, results.segmentationMask || null);
         } else {
-          onResultsCallback([]);
+          onResultsCallback([], null);
         }
       });
 

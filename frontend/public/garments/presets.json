@@ -5,6 +5,7 @@
     "meta": {
       "garment_id": "preset_black_tee",
       "image_url": "/garments/black_tee.png",
+      "back_image_url": "/garments/black_tee_back.png",
       "category": "upper_body",
       "anchors": {
         "collar_center": {
@@ -44,6 +45,7 @@
     "meta": {
       "garment_id": "preset_white_tee",
       "image_url": "/garments/white_tee.png",
+      "back_image_url": "/garments/white_tee_back.png",
       "category": "upper_body",
       "anchors": {
         "collar_center": {
@@ -83,6 +85,7 @@
     "meta": {
       "garment_id": "preset_navy_tee",
       "image_url": "/garments/navy_tee.png",
+      "back_image_url": "/garments/navy_tee_back.png",
       "category": "upper_body",
       "anchors": {
         "collar_center": {
@@ -122,6 +125,7 @@
     "meta": {
       "garment_id": "preset_cyber_tee",
       "image_url": "/garments/cyber_tee.png",
+      "back_image_url": "/garments/cyber_tee_back.png",
       "category": "upper_body",
       "anchors": {
         "collar_center": {
@@ -161,6 +165,7 @@
     "meta": {
       "garment_id": "preset_crimson_hoodie",
       "image_url": "/garments/crimson_hoodie.png",
+      "back_image_url": "/garments/crimson_hoodie_back.png",
       "category": "upper_body",
       "anchors": {
         "collar_center": {
@@ -200,6 +205,7 @@
     "meta": {
       "garment_id": "preset_denim_jacket",
       "image_url": "/garments/denim_jacket.png",
+      "back_image_url": "/garments/denim_jacket_back.png",
       "category": "upper_body",
       "anchors": {
         "collar_center": {
@@ -239,6 +245,7 @@
     "meta": {
       "garment_id": "preset_olive_bomber",
       "image_url": "/garments/olive_bomber.png",
+      "back_image_url": "/garments/olive_bomber_back.png",
       "category": "upper_body",
       "anchors": {
         "collar_center": {

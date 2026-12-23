@@ -44,6 +44,7 @@ const wardrobeTabs = document.getElementById('wardrobe-tabs') as HTMLElement;
 // Custom Clothing Elements
 const urlInput = document.getElementById('product-url-input') as HTMLInputElement;
 const extractBtn = document.getElementById('extract-btn') as HTMLButtonElement;
+const extractTypeTabs = document.getElementById('extract-type-tabs') as HTMLElement;
 const sampleChips = document.querySelectorAll('.chip-btn');
 const uploadDropzone = document.getElementById('upload-dropzone') as HTMLElement;
 const uploadFileInput = document.getElementById('upload-file-input') as HTMLInputElement;
@@ -74,12 +75,14 @@ const renderer = new TryOnRenderer(canvas);
 // State
 let isRunning = false;
 let currentLandmarks: Landmark3D[] = [];
+let currentSegmentationMask: CanvasImageSource | null = null;
 let lastFrameTime = performance.now();
 let frameCount = 0;
 let fps = 0;
 let allPresets: GarmentPreset[] = [];
 let activePresetId: string = '';
 let currentFilter: string = 'all';
+let selectedExtractCategory: string = 'auto';
 
 // Preset Loading
 async function loadPresets(): Promise<void> {
@@ -164,11 +167,24 @@ if (wardrobeTabs) {
   });
 }
 
+// Custom Extract Type Selector (Auto / Top / Dress / Bottom)
+if (extractTypeTabs) {
+  extractTypeTabs.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      extractTypeTabs.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedExtractCategory = (btn as HTMLElement).dataset.category || 'auto';
+    });
+  });
+}
+
 async function selectGarment(meta: GarmentMetadata, name: string) {
   statusText.innerText = `Loading ${name}...`;
   try {
     await renderer.loadGarment(meta, meta.image_url);
-    statusText.innerText = `Wearing ${name}`;
+    statusText.innerText = meta.back_view_source === 'estimated'
+      ? `Wearing ${name} · back view is an estimate`
+      : `Wearing ${name}`;
   } catch (err) {
     console.error('Failed to load garment image:', err);
     statusText.innerText = `Error loading ${name}`;
@@ -219,8 +235,8 @@ async function renderLoop() {
   // Process pose landmarks via MediaPipe
   await poseTracker.send(vid);
 
-  // Render current frame with 3D warping and depth
-  renderer.renderFrame(vid, currentLandmarks, debugToggle.checked, fps);
+  // Render current frame with 3D mesh warping and occlusion
+  renderer.renderFrame(vid, currentLandmarks, debugToggle.checked, fps, currentSegmentationMask);
 
   // Update HUD Telemetry
   updateTelemetryUI();
@@ -255,6 +271,9 @@ function updateTelemetryUI() {
     } else if (tel.distanceStatus === 'too_far') {
       fitStatusText.innerText = 'Too Far — Step In';
       fitStatusText.classList.add('fit-far');
+    } else if (tel.distanceStatus === 'show_torso') {
+      fitStatusText.innerText = 'Show Waist and Hips for Better Fit';
+      fitStatusText.classList.add('fit-far');
     }
   } else {
     fpsDot.className = 'dot warning';
@@ -267,8 +286,9 @@ function updateTelemetryUI() {
 // Start / Stop Webcam
 async function start() {
   statusText.innerText = 'Initializing Pose Tracker...';
-  const poseReady = await poseTracker.initialize((landmarks) => {
+  const poseReady = await poseTracker.initialize((landmarks, segMask) => {
     currentLandmarks = landmarks;
+    currentSegmentationMask = segMask ?? null;
   });
 
   if (!poseReady) {
@@ -459,12 +479,14 @@ async function processUrl(url: string) {
   url = url.trim();
   if (!url) return;
 
-  statusText.innerText = 'Extracting garment from URL...';
+  statusText.innerText = 'Extracting outfit from URL...';
+  extractBtn.disabled = true;
+  extractBtn.innerText = 'Extracting...';
   try {
     const res = await fetch('http://localhost:8000/api/garments/from-url', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url }),
+      body: JSON.stringify({ url, category: selectedExtractCategory }),
     });
 
     if (!res.ok) {
@@ -474,12 +496,21 @@ async function processUrl(url: string) {
 
     const data: GarmentMetadata = await res.json();
     const fullImageUrl = `http://localhost:8000${data.image_url}`;
+    if (data.back_image_url && data.back_image_url.startsWith('/')) {
+      data.back_image_url = `http://localhost:8000${data.back_image_url}`;
+    }
     document.querySelectorAll('.garment-card').forEach((c) => c.classList.remove('active'));
     await renderer.loadGarment(data, fullImageUrl);
-    statusText.innerText = 'Custom Garment Applied!';
+    const label = data.category === 'full_body' ? 'Dress / Full' : data.category === 'lower_body' ? 'Bottom' : 'Top';
+    statusText.innerText = data.back_view_source === 'estimated'
+      ? `Applied ${label} · back view is an estimate`
+      : `Applied ${label} from URL!`;
   } catch (err: any) {
     console.error(err);
     statusText.innerText = `Failed: ${err.message || 'Ensure backend is running on :8000'}`;
+  } finally {
+    extractBtn.disabled = false;
+    extractBtn.innerText = '⚡ Extract & Try On';
   }
 }
 
@@ -503,7 +534,7 @@ async function handleImageFile(file: File) {
   try {
     const formData = new FormData();
     formData.append('file', file);
-    formData.append('category', 'upper_body');
+    formData.append('category', selectedExtractCategory);
 
     const res = await fetch('http://localhost:8000/api/garments/upload', {
       method: 'POST',
@@ -514,9 +545,15 @@ async function handleImageFile(file: File) {
 
     const data: GarmentMetadata = await res.json();
     const fullImageUrl = `http://localhost:8000${data.image_url}`;
+    if (data.back_image_url && data.back_image_url.startsWith('/')) {
+      data.back_image_url = `http://localhost:8000${data.back_image_url}`;
+    }
     document.querySelectorAll('.garment-card').forEach((c) => c.classList.remove('active'));
     await renderer.loadGarment(data, fullImageUrl);
-    statusText.innerText = `Custom Upload Applied (${file.name})`;
+    const label = data.category === 'full_body' ? 'Dress / Full' : data.category === 'lower_body' ? 'Bottom' : 'Top';
+    statusText.innerText = data.back_view_source === 'estimated'
+      ? `Applied ${label} (${file.name}) · back view is an estimate`
+      : `Applied ${label} (${file.name})`;
   } catch (err) {
     console.error(err);
     // Client-side fallback: preview raw image with default normalized anchors

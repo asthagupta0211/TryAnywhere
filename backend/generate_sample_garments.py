@@ -481,6 +481,237 @@ def draw_cyber_tee():
     return final_img, anchors
 
 
+def draw_tshirt_back(color=(25, 27, 34), accent=(50, 55, 68)):
+    """Creates back view of a t-shirt with higher nape neckline and subtle spine/shoulder-blade drape."""
+    width, height = 800, 900
+    img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    tshirt_body = [
+        (320, 105),
+        (230, 135),
+        (160, 185),
+        (70, 310),
+        (140, 370),
+        (245, 305),
+        (240, 780),
+        (320, 795),
+        (400, 800),
+        (480, 795),
+        (560, 780),
+        (555, 305),
+        (660, 370),
+        (730, 310),
+        (640, 185),
+        (570, 135),
+        (480, 105),
+        (440, 114),
+        (400, 117),
+        (360, 114),
+    ]
+    draw.polygon(tshirt_body, fill=color + (255,))
+
+    shade = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    shade_draw = ImageDraw.Draw(shade)
+
+    # Subtle shoulder-blade highlights & spine crease
+    for r in range(70, 0, -10):
+        alpha = int(10 * (1 - r / 70))
+        shade_draw.ellipse([300 - r, 250 - r, 300 + r, 250 + r], fill=(255, 255, 255, alpha))
+        shade_draw.ellipse([500 - r, 250 - r, 500 + r, 250 + r], fill=(255, 255, 255, alpha))
+    shade_draw.line([(400, 140), (400, 760)], fill=(0, 0, 0, 22), width=10)
+    shade_draw.line([(245, 320), (250, 760)], fill=(0, 0, 0, 45), width=8)
+    shade_draw.line([(555, 320), (550, 760)], fill=(0, 0, 0, 45), width=8)
+
+    # Back ribbed collar band (higher nape curve)
+    collar_points = [
+        (320, 105), (360, 114), (400, 117), (440, 114), (480, 105),
+        (476, 116), (440, 128), (400, 131), (360, 128), (324, 116)
+    ]
+    shade_draw.polygon(collar_points, fill=accent + (255,))
+    shade_draw.line([(320, 105), (360, 114), (400, 117), (440, 114), (480, 105)], fill=(0, 0, 0, 70), width=2)
+
+    # Sleeve & bottom hems
+    shade_draw.line([(70, 310), (140, 370)], fill=(0, 0, 0, 60), width=4)
+    shade_draw.line([(730, 310), (660, 370)], fill=(0, 0, 0, 60), width=4)
+    shade_draw.line([(240, 770), (560, 770)], fill=(0, 0, 0, 40), width=2)
+
+    img = Image.alpha_composite(img, shade)
+    alpha = np.array(img)[:, :, 3]
+    y_idx, x_idx = np.where(alpha > 10)
+    min_x, max_x = int(x_idx.min()), int(x_idx.max())
+    min_y, max_y = int(y_idx.min()), int(y_idx.max())
+    return img.crop((min_x, min_y, max_x, max_y))
+
+
+def draw_cyber_tee_back():
+    """Creates back view of the cyberpunk tee with spine tech strip."""
+    base = draw_tshirt_back(color=(16, 18, 22), accent=(28, 32, 40))
+    w, h = base.size
+    overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(overlay)
+    cx = int(w * 0.5)
+    d.line([(cx, int(h * 0.16)), (cx, int(h * 0.62))], fill=(0, 240, 255, 160), width=3)
+    d.rectangle([cx - 28, int(h * 0.22), cx + 28, int(h * 0.24)], fill=(255, 0, 128, 200))
+    d.rectangle([cx - 18, int(h * 0.62), cx + 18, int(h * 0.64)], fill=(0, 240, 255, 200))
+    return Image.alpha_composite(base, overlay)
+
+
+def draw_hoodie_back(color=(160, 28, 45), accent=(110, 18, 30)):
+    """Creates back view of the hoodie with a draped back hood and clean back panel."""
+    width, height = 800, 900
+    img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    hoodie_body = [
+        (300, 110),
+        (210, 140),
+        (130, 200),
+        (40, 360),
+        (130, 420),
+        (230, 330),
+        (225, 800),
+        (320, 815),
+        (400, 820),
+        (480, 815),
+        (575, 800),
+        (570, 330),
+        (670, 420),
+        (760, 360),
+        (670, 200),
+        (590, 140),
+        (500, 110),
+        (400, 90),
+    ]
+    draw.polygon(hoodie_body, fill=color + (255,))
+
+    shade = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    shade_draw = ImageDraw.Draw(shade)
+
+    # Draped back hood resting over upper back
+    hood_drape = [
+        (305, 108), (330, 74), (400, 72), (470, 74), (495, 108),
+        (515, 225), (465, 315), (400, 335), (335, 315), (285, 225)
+    ]
+    shade_draw.polygon(hood_drape, fill=accent + (255,))
+    shade_draw.line(hood_drape + [(305, 108)], fill=(0, 0, 0, 95), width=3)
+    shade_draw.line([(400, 74), (400, 333)], fill=(0, 0, 0, 65), width=3)
+
+    # Ribbed bottom hem band
+    shade_draw.rectangle([225, 780, 575, 815], fill=accent + (200,))
+    shade_draw.line([(230, 340), (235, 775)], fill=(0, 0, 0, 40), width=7)
+    shade_draw.line([(570, 340), (565, 775)], fill=(0, 0, 0, 40), width=7)
+
+    img = Image.alpha_composite(img, shade)
+    alpha = np.array(img)[:, :, 3]
+    y_idx, x_idx = np.where(alpha > 10)
+    min_x, max_x = int(x_idx.min()), int(x_idx.max())
+    min_y, max_y = int(y_idx.min()), int(y_idx.max())
+    return img.crop((min_x, min_y, max_x, max_y))
+
+
+def draw_jacket_back(color=(42, 68, 98), accent=(32, 52, 76)):
+    """Creates back view of the denim jacket with western yoke, vertical seams, and waist tabs."""
+    width, height = 800, 900
+    img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    jacket_body = [
+        (310, 110),
+        (220, 140),
+        (140, 200),
+        (50, 360),
+        (135, 410),
+        (235, 320),
+        (230, 780),
+        (320, 790),
+        (400, 795),
+        (480, 790),
+        (570, 780),
+        (565, 320),
+        (665, 410),
+        (750, 360),
+        (660, 200),
+        (580, 140),
+        (490, 110),
+        (400, 118),
+    ]
+    draw.polygon(jacket_body, fill=color + (255,))
+
+    shade = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    shade_draw = ImageDraw.Draw(shade)
+
+    # Back collar fold
+    shade_draw.polygon([(310, 110), (400, 118), (490, 110), (475, 145), (400, 152), (325, 145)], fill=(54, 86, 122, 255))
+    # Horizontal western back yoke seam
+    shade_draw.line([(200, 245), (400, 260), (600, 245)], fill=(210, 150, 60, 190), width=3)
+    # Two vertical back panel seams
+    shade_draw.line([(315, 252), (295, 755)], fill=(210, 150, 60, 175), width=2)
+    shade_draw.line([(485, 252), (505, 755)], fill=(210, 150, 60, 175), width=2)
+    # Bottom waistband & side cinch tabs
+    shade_draw.rectangle([230, 755, 570, 785], fill=accent + (255,))
+    shade_draw.line([(230, 755), (570, 755)], fill=(210, 150, 60, 180), width=2)
+    shade_draw.rectangle([240, 760, 275, 780], fill=(54, 86, 122, 255))
+    shade_draw.rectangle([525, 760, 560, 780], fill=(54, 86, 122, 255))
+
+    img = Image.alpha_composite(img, shade)
+    alpha = np.array(img)[:, :, 3]
+    y_idx, x_idx = np.where(alpha > 10)
+    min_x, max_x = int(x_idx.min()), int(x_idx.max())
+    min_y, max_y = int(y_idx.min()), int(y_idx.max())
+    return img.crop((min_x, min_y, max_x, max_y))
+
+
+def draw_bomber_back(color=(48, 64, 46), accent=(34, 45, 32)):
+    """Creates back view of the olive bomber jacket with clean center back seam."""
+    width, height = 800, 900
+    img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    bomber_body = [
+        (330, 115),
+        (230, 140),
+        (130, 210),
+        (35, 370),
+        (125, 425),
+        (225, 325),
+        (220, 780),
+        (320, 795),
+        (400, 800),
+        (480, 795),
+        (580, 780),
+        (575, 325),
+        (675, 425),
+        (765, 370),
+        (670, 210),
+        (570, 140),
+        (470, 115),
+        (400, 120),
+    ]
+    draw.polygon(bomber_body, fill=color + (255,))
+
+    shade = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    shade_draw = ImageDraw.Draw(shade)
+
+    # Ribbed back collar
+    rib_collar = [(330, 115), (400, 122), (470, 115), (460, 92), (400, 85), (340, 92)]
+    shade_draw.polygon(rib_collar, fill=(28, 38, 26, 255))
+    # Subtle center back seam & shoulder ruching
+    shade_draw.line([(400, 122), (400, 760)], fill=accent + (180,), width=3)
+    shade_draw.line([(230, 200), (225, 325)], fill=accent + (160,), width=3)
+    shade_draw.line([(570, 200), (575, 325)], fill=accent + (160,), width=3)
+    # Ribbed waistband
+    shade_draw.rectangle([220, 760, 580, 795], fill=(28, 38, 26, 255))
+    shade_draw.line([(220, 760), (580, 760)], fill=(15, 20, 14, 180), width=2)
+
+    img = Image.alpha_composite(img, shade)
+    alpha = np.array(img)[:, :, 3]
+    y_idx, x_idx = np.where(alpha > 10)
+    min_x, max_x = int(x_idx.min()), int(x_idx.max())
+    min_y, max_y = int(y_idx.min()), int(y_idx.max())
+    return img.crop((min_x, min_y, max_x, max_y))
+
+
 def main():
     presets_meta = []
 
@@ -488,13 +719,18 @@ def main():
     img_black, anchors_black = draw_tshirt(color=(22, 24, 29), accent=(38, 42, 50))
     path_black = os.path.join(OUTPUT_DIR, "black_tee.png")
     img_black.save(path_black, "PNG")
-    print(f"Saved {path_black} ({img_black.size})")
+    draw_tshirt_back(color=(22, 24, 29), accent=(38, 42, 50)).save(
+        os.path.join(OUTPUT_DIR, "black_tee_back.png"), "PNG"
+    )
+    print(f"Saved {path_black} ({img_black.size}) + back")
     presets_meta.append({
         "name": "Classic Black Tee",
         "category_tag": "Tops",
         "meta": {
             "garment_id": "preset_black_tee",
             "image_url": "/garments/black_tee.png",
+            "back_image_url": "/garments/black_tee_back.png",
+            "back_view_source": "estimated",
             "category": "upper_body",
             "anchors": anchors_black,
             "aspect_ratio": anchors_black["aspect_ratio"]
@@ -505,13 +741,18 @@ def main():
     img_white, anchors_white = draw_tshirt(color=(242, 244, 247), accent=(215, 220, 228))
     path_white = os.path.join(OUTPUT_DIR, "white_tee.png")
     img_white.save(path_white, "PNG")
-    print(f"Saved {path_white} ({img_white.size})")
+    draw_tshirt_back(color=(242, 244, 247), accent=(215, 220, 228)).save(
+        os.path.join(OUTPUT_DIR, "white_tee_back.png"), "PNG"
+    )
+    print(f"Saved {path_white} ({img_white.size}) + back")
     presets_meta.append({
         "name": "Clean White Tee",
         "category_tag": "Tops",
         "meta": {
             "garment_id": "preset_white_tee",
             "image_url": "/garments/white_tee.png",
+            "back_image_url": "/garments/white_tee_back.png",
+            "back_view_source": "estimated",
             "category": "upper_body",
             "anchors": anchors_white,
             "aspect_ratio": anchors_white["aspect_ratio"]
@@ -522,13 +763,18 @@ def main():
     img_navy, anchors_navy = draw_tshirt(color=(18, 34, 62), accent=(28, 52, 92))
     path_navy = os.path.join(OUTPUT_DIR, "navy_tee.png")
     img_navy.save(path_navy, "PNG")
-    print(f"Saved {path_navy} ({img_navy.size})")
+    draw_tshirt_back(color=(18, 34, 62), accent=(28, 52, 92)).save(
+        os.path.join(OUTPUT_DIR, "navy_tee_back.png"), "PNG"
+    )
+    print(f"Saved {path_navy} ({img_navy.size}) + back")
     presets_meta.append({
         "name": "Navy Blue Tee",
         "category_tag": "Tops",
         "meta": {
             "garment_id": "preset_navy_tee",
             "image_url": "/garments/navy_tee.png",
+            "back_image_url": "/garments/navy_tee_back.png",
+            "back_view_source": "estimated",
             "category": "upper_body",
             "anchors": anchors_navy,
             "aspect_ratio": anchors_navy["aspect_ratio"]
@@ -539,13 +785,18 @@ def main():
     img_cyber, anchors_cyber = draw_cyber_tee()
     path_cyber = os.path.join(OUTPUT_DIR, "cyber_tee.png")
     img_cyber.save(path_cyber, "PNG")
-    print(f"Saved {path_cyber} ({img_cyber.size})")
+    draw_cyber_tee_back().save(
+        os.path.join(OUTPUT_DIR, "cyber_tee_back.png"), "PNG"
+    )
+    print(f"Saved {path_cyber} ({img_cyber.size}) + back")
     presets_meta.append({
         "name": "Cyberpunk Graphic Tee",
         "category_tag": "Tops",
         "meta": {
             "garment_id": "preset_cyber_tee",
             "image_url": "/garments/cyber_tee.png",
+            "back_image_url": "/garments/cyber_tee_back.png",
+            "back_view_source": "estimated",
             "category": "upper_body",
             "anchors": anchors_cyber,
             "aspect_ratio": anchors_cyber["aspect_ratio"]
@@ -556,13 +807,18 @@ def main():
     img_hoodie, anchors_hoodie = draw_hoodie()
     path_hoodie = os.path.join(OUTPUT_DIR, "crimson_hoodie.png")
     img_hoodie.save(path_hoodie, "PNG")
-    print(f"Saved {path_hoodie} ({img_hoodie.size})")
+    draw_hoodie_back().save(
+        os.path.join(OUTPUT_DIR, "crimson_hoodie_back.png"), "PNG"
+    )
+    print(f"Saved {path_hoodie} ({img_hoodie.size}) + back")
     presets_meta.append({
         "name": "Crimson Hoodie",
         "category_tag": "Outerwear",
         "meta": {
             "garment_id": "preset_crimson_hoodie",
             "image_url": "/garments/crimson_hoodie.png",
+            "back_image_url": "/garments/crimson_hoodie_back.png",
+            "back_view_source": "estimated",
             "category": "upper_body",
             "anchors": anchors_hoodie,
             "aspect_ratio": anchors_hoodie["aspect_ratio"]
@@ -573,13 +829,18 @@ def main():
     img_jacket, anchors_jacket = draw_jacket()
     path_jacket = os.path.join(OUTPUT_DIR, "denim_jacket.png")
     img_jacket.save(path_jacket, "PNG")
-    print(f"Saved {path_jacket} ({img_jacket.size})")
+    draw_jacket_back().save(
+        os.path.join(OUTPUT_DIR, "denim_jacket_back.png"), "PNG"
+    )
+    print(f"Saved {path_jacket} ({img_jacket.size}) + back")
     presets_meta.append({
         "name": "Vintage Denim Jacket",
         "category_tag": "Outerwear",
         "meta": {
             "garment_id": "preset_denim_jacket",
             "image_url": "/garments/denim_jacket.png",
+            "back_image_url": "/garments/denim_jacket_back.png",
+            "back_view_source": "estimated",
             "category": "upper_body",
             "anchors": anchors_jacket,
             "aspect_ratio": anchors_jacket["aspect_ratio"]
@@ -590,13 +851,18 @@ def main():
     img_bomber, anchors_bomber = draw_bomber()
     path_bomber = os.path.join(OUTPUT_DIR, "olive_bomber.png")
     img_bomber.save(path_bomber, "PNG")
-    print(f"Saved {path_bomber} ({img_bomber.size})")
+    draw_bomber_back().save(
+        os.path.join(OUTPUT_DIR, "olive_bomber_back.png"), "PNG"
+    )
+    print(f"Saved {path_bomber} ({img_bomber.size}) + back")
     presets_meta.append({
         "name": "Urban Olive Bomber",
         "category_tag": "Outerwear",
         "meta": {
             "garment_id": "preset_olive_bomber",
             "image_url": "/garments/olive_bomber.png",
+            "back_image_url": "/garments/olive_bomber_back.png",
+            "back_view_source": "estimated",
             "category": "upper_body",
             "anchors": anchors_bomber,
             "aspect_ratio": anchors_bomber["aspect_ratio"]
